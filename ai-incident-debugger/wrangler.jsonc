@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-incident-debugger",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-07-21",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Plain HTML/CSS/JS frontend — no build step, just serve the folder.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+
+  // Workers AI — lets us call Llama 3.3 with env.AI.run(...)
+  "ai": {
+    "binding": "AI"
+  },
+
+  // The incident agent stores chat, progress, and reports in a Durable Object.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "IncidentAgent",
+        "class_name": "IncidentAgent"
+      }
+    ]
+  },
+
+  // Workspace state is stored in the Durable Object's SQLite database.
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["IncidentAgent"]
+    }
+  ],
+
+  // The durable, multi-step investigation. Separate from the DO above —
+  // this is Cloudflare Workflows, which survives crashes/restarts and
+  // supports step-level retries and step.waitForEvent for the human
+  // approval pause.
+  "workflows": [
+    {
+      "name": "investigation-workflow",
+      "binding": "INVESTIGATION_WORKFLOW",
+      "class_name": "InvestigationWorkflow"
+    }
+  ]
+}

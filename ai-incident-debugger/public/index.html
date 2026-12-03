@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Investigate simulated service outages, review evidence, and approve proposed remediations.">
+  <title>Incident Debugger</title>
+  <link rel="stylesheet" href="/console.css">
+  <script type="module" src="/console.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <aside class="sidebar">
+    <a class="brand" href="#investigate">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>Incident Debugger</span>
+    </a>
+    <nav aria-label="Workspace">
+      <a href="#investigate" aria-current="page"><span class="nav-icon squares" aria-hidden="true"></span>Investigation</a>
+      <a href="#history"><span class="nav-icon clock" aria-hidden="true"></span>Incident history</a>
+      <a href="#assistant"><span class="nav-icon bubble" aria-hidden="true"></span>Assistant</a>
+    </nav>
+    <div class="sidebar-footer">
+      <strong>Simulation workspace</strong>
+      <span>Uses sample infrastructure data.</span>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <span id="page-label">Investigation</span>
+      <span class="mode" id="mode"><span class="status-dot" aria-hidden="true"></span><span id="mode-label">Connecting</span></span>
+    </header>
+    <main id="content" tabindex="-1">
+      <div class="notice" id="notice" role="alert" hidden>
+        <span id="notice-text"></span>
+        <button class="button secondary" id="retry" type="button" hidden>Retry connection</button>
+      </div>
+
+      <section data-view="investigate" aria-labelledby="intro-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <h1 id="intro-title">Investigate a simulated outage</h1>
+            <p>Collect service evidence, find the likely cause, and review the proposed remediation.</p>
+          </div>
+          <div class="radar" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><b></b><b></b>
+            <span class="radar-mark"><span class="logo"><i></i><i></i><i></i><i></i></span></span>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <h2>Choose a scenario</h2>
+          <span class="muted">Sample error rates</span>
+        </div>
+        <div class="scenario-grid" id="scenarios" role="group" aria-label="Incident scenarios">
+          <p class="muted">Loading scenarios…</p>
+        </div>
+
+        <div class="workspace-grid">
+          <section class="card" aria-labelledby="report-title">
+            <div class="card-heading">
+              <span class="card-icon" aria-hidden="true">+</span>
+              <div><h2 id="report-title">Incident report</h2><p>Describe the symptoms you want to investigate.</p></div>
+            </div>
+            <form id="start-form">
+              <p class="field-label">Service <strong id="selected-service">—</strong></p>
+              <label for="description">Observed symptoms</label>
+              <textarea id="description" rows="4" maxlength="1000" required disabled></textarea>
+              <button id="start" class="button primary" disabled>Run investigation</button>
+            </form>
+          </section>
+
+          <section class="card" aria-labelledby="workflow-title">
+            <div class="card-heading">
+              <span class="card-icon" aria-hidden="true">≋</span>
+              <div><h2 id="workflow-title">Investigation workflow</h2><p id="workflow-caption">Run a scenario to track its progress here.</p></div>
+              <span class="pill" id="workflow-status" role="status">Ready</span>
+            </div>
+            <ol class="steps" id="steps">
+              <li><span class="step-dot" aria-hidden="true"></span><div><strong>Collect evidence</strong><span>Logs, error rates, deployments, and service status</span></div><small></small></li>
+              <li><span class="step-dot" aria-hidden="true"></span><div><strong>Analyze the incident</strong><span>Diagnose the cause and propose one action</span></div><small></small></li>
+              <li><span class="step-dot" aria-hidden="true"></span><div><strong>Review remediation</strong><span>Approve or reject the proposed action</span></div><small></small></li>
+              <li><span class="step-dot" aria-hidden="true"></span><div><strong>Save the report</strong><span>Record the evidence, decision, and outcome</span></div><small></small></li>
+            </ol>
+          </section>
+        </div>
+
+        <section class="card result" id="result" aria-labelledby="result-title" hidden>
+          <div class="card-heading">
+            <span class="card-icon amber" aria-hidden="true">!</span>
+            <div><h2 id="result-title">Review remediation</h2><p id="result-caption"></p></div>
+          </div>
+          <div id="result-content"></div>
+          <div class="actions" id="decision-actions" hidden>
+            <button class="button primary" id="approve" type="button">Approve simulation</button>
+            <button class="button secondary" id="reject" type="button">Reject remediation</button>
+          </div>
+          <a class="button secondary" id="view-history" href="#history" hidden>View incident history</a>
+        </section>
+      </section>
+
+      <section data-view="history" aria-labelledby="history-title" hidden>
+        <div class="page-heading">
+          <h1 id="history-title">Incident history</h1>
+          <p>Open a report to see the evidence, diagnosis, and recorded decision.</p>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <section data-view="assistant" aria-labelledby="assistant-title" hidden>
+        <div class="page-heading">
+          <h1 id="assistant-title">Incident assistant</h1>
+          <p id="assistant-caption">Choose a service to inspect its simulated evidence.</p>
+        </div>
+        <div class="card chat">
+          <div id="messages" role="log" aria-label="Conversation" aria-live="polite"></div>
+          <form id="chat-form">
+            <label for="chat-service">Service</label>
+            <select id="chat-service" disabled></select>
+            <label for="chat-input">Incident question</label>
+            <div class="chat-composer">
+              <input id="chat-input" type="text" maxlength="1000" placeholder="What caused the checkout failures?" required disabled>
+              <button id="send" class="button primary" disabled>Send</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
