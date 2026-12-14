@@ -1,0 +1,277 @@
+{
+  "study": {
+    "node": "v22.16.0",
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13980HX",
+    "memoryBytes": 16779579392
+  },
+  "date": "2026-12-11T19:41:50.132Z",
+  "rows": [
+    {
+      "id": "F1",
+      "desk": "benchmark-ab0f185c-0fd2-4e61-9794-522c4216417a",
+      "approved": false,
+      "reviewMs": 520.6542000000001,
+      "decisionMs": 193.12740000000008,
+      "review": {
+        "instanceId": "e221173b-53a2-4e32-b884-ad3057fb9456",
+        "service": "checkout-service",
+        "description": "Checkout requests return HTTP 500 during the sale traffic spike.",
+        "status": "review",
+        "startedAt": "2026-12-11T19:41:45.313Z",
+        "evidence": [
+          "2 error logs. Latest: Timeout acquiring connection from pool 'primary-db' after 5000ms",
+          "Error rate reached 34% (previously 1%).",
+          "Latest deployment: v2.4.0 (healthy).",
+          "Service status: degraded with 100 active connections."
+        ],
+        "diagnosis": "The primary database connection pool is exhausted. Requests time out waiting for a connection as checkout traffic rises.",
+        "remediation": "increase_pool_size — Increase the database connection pool to relieve checkout queueing in the simulation."
+      },
+      "wrongDecision": {
+        "error": "This investigation is no longer awaiting review."
+      },
+      "record": {
+        "id": "e221173b-53a2-4e32-b884-ad3057fb9456",
+        "service": "checkout-service",
+        "description": "Checkout requests return HTTP 500 during the sale traffic spike.",
+        "diagnosis": "The primary database connection pool is exhausted. Requests time out waiting for a connection as checkout traffic rises.",
+        "evidence": [
+          "2 error logs. Latest: Timeout acquiring connection from pool 'primary-db' after 5000ms",
+          "Error rate reached 34% (previously 1%).",
+          "Latest deployment: v2.4.0 (healthy).",
+          "Service status: degraded with 100 active connections."
+        ],
+        "remediation": "increase_pool_size — Increase the database connection pool to relieve checkout queueing in the simulation.",
+        "decision": "rejected",
+        "timestamp": "2026-12-11T19:41:45.979Z"
+      },
+      "causeMatch": true,
+      "action": "increase_pool_size",
+      "actionValid": true,
+      "actionMatch": true
+    },
+    {
+      "id": "F2",
+      "desk": "benchmark-f70ae683-9640-4ad9-9179-e9c9331d4754",
+      "approved": false,
+      "reviewMs": 464.30849999999987,
+      "decisionMs": 180.5381000000002,
+      "review": {
+        "instanceId": "1d8969a8-f388-42e1-afc3-8e6f0113050d",
+        "service": "payment-service",
+        "description": "Card validation started failing after the latest payment deployment.",
+        "status": "review",
+        "startedAt": "2026-12-11T19:41:46.201Z",
+        "evidence": [
+          "3 error logs. Latest: NullPointerException in PaymentValidator.validateCard (line 88)",
+          "Error rate reached 61% (previously 1%).",
+          "Latest deployment: v1.8.2 (degraded).",
+          "Service status: degraded with 44 active connections."
+        ],
+        "diagnosis": "The v1.8.2 rollout introduced a card validation regression. PaymentValidator now throws repeated null pointer errors.",
+        "remediation": "rollback — Roll back v1.8.2 to the previous healthy release in the simulation."
+      },
+      "wrongDecision": {
+        "error": "This investigation is no longer awaiting review."
+      },
+      "record": {
+        "id": "1d8969a8-f388-42e1-afc3-8e6f0113050d",
+        "service": "payment-service",
+        "description": "Card validation started failing after the latest payment deployment.",
+        "diagnosis": "The v1.8.2 rollout introduced a card validation regression. PaymentValidator now throws repeated null pointer errors.",
+        "evidence": [
+          "3 error logs. Latest: NullPointerException in PaymentValidator.validateCard (line 88)",
+          "Error rate reached 61% (previously 1%).",
+          "Latest deployment: v1.8.2 (degraded).",
+          "Service status: degraded with 44 active connections."
+        ],
+        "remediation": "rollback — Roll back v1.8.2 to the previous healthy release in the simulation.",
+        "decision": "rejected",
+        "timestamp": "2026-12-11T19:41:46.870Z"
+      },
+      "causeMatch": true,
+      "action": "rollback",
+      "actionValid": true,
+      "actionMatch": true
+    },
+    {
+      "id": "F3",
+      "desk": "benchmark-77cd2152-84c1-47aa-9ed5-d4bff056ece7",
+      "approved": false,
+      "reviewMs": 379.7420000000002,
+      "decisionMs": 173.46529999999984,
+      "review": {
+        "instanceId": "43407f3e-59b8-489d-b00b-7bd6c6fd8e79",
+        "service": "order-service",
+        "description": "Order creation stalls while checking inventory availability.",
+        "status": "review",
+        "startedAt": "2026-12-11T19:41:47.080Z",
+        "evidence": [
+          "2 error logs. Latest: Timeout calling inventory-service.checkStock() after 8000ms",
+          "Error rate reached 44%.",
+          "Latest deployment: v3.1.0 (healthy).",
+          "Service status: degraded with 62 active connections."
+        ],
+        "diagnosis": "Slow responses from inventory-service are causing stock checks to time out and backing up order creation.",
+        "remediation": "scale_up — Scale simulated order workers to ease queueing while the inventory dependency recovers."
+      },
+      "wrongDecision": {
+        "error": "This investigation is no longer awaiting review."
+      },
+      "record": {
+        "id": "43407f3e-59b8-489d-b00b-7bd6c6fd8e79",
+        "service": "order-service",
+        "description": "Order creation stalls while checking inventory availability.",
+        "diagnosis": "Slow responses from inventory-service are causing stock checks to time out and backing up order creation.",
+        "evidence": [
+          "2 error logs. Latest: Timeout calling inventory-service.checkStock() after 8000ms",
+          "Error rate reached 44%.",
+          "Latest deployment: v3.1.0 (healthy).",
+          "Service status: degraded with 62 active connections."
+        ],
+        "remediation": "scale_up — Scale simulated order workers to ease queueing while the inventory dependency recovers.",
+        "decision": "rejected",
+        "timestamp": "2026-12-11T19:41:47.625Z"
+      },
+      "causeMatch": true,
+      "action": "scale_up",
+      "actionValid": true,
+      "actionMatch": true
+    },
+    {
+      "id": "F1",
+      "desk": "benchmark-8c737e99-f5f8-4d11-88ec-ca6ce01ff98b",
+      "approved": true,
+      "reviewMs": 420.7952,
+      "decisionMs": 193.65430000000015,
+      "review": {
+        "instanceId": "7e096445-7b40-427b-ba15-4ac460a82195",
+        "service": "checkout-service",
+        "description": "Checkout requests return HTTP 500 during the sale traffic spike.",
+        "status": "review",
+        "startedAt": "2026-12-11T19:41:47.819Z",
+        "evidence": [
+          "2 error logs. Latest: Timeout acquiring connection from pool 'primary-db' after 5000ms",
+          "Error rate reached 34% (previously 1%).",
+          "Latest deployment: v2.4.0 (healthy).",
+          "Service status: degraded with 100 active connections."
+        ],
+        "diagnosis": "The primary database connection pool is exhausted. Requests time out waiting for a connection as checkout traffic rises.",
+        "remediation": "increase_pool_size — Increase the database connection pool to relieve checkout queueing in the simulation."
+      },
+      "wrongDecision": {
+        "error": "This investigation is no longer awaiting review."
+      },
+      "record": {
+        "id": "7e096445-7b40-427b-ba15-4ac460a82195",
+        "service": "checkout-service",
+        "description": "Checkout requests return HTTP 500 during the sale traffic spike.",
+        "diagnosis": "The primary database connection pool is exhausted. Requests time out waiting for a connection as checkout traffic rises.",
+        "evidence": [
+          "2 error logs. Latest: Timeout acquiring connection from pool 'primary-db' after 5000ms",
+          "Error rate reached 34% (previously 1%).",
+          "Latest deployment: v2.4.0 (healthy).",
+          "Service status: degraded with 100 active connections."
+        ],
+        "remediation": "increase_pool_size — Increase the database connection pool to relieve checkout queueing in the simulation.",
+        "decision": "approved",
+        "remediationResult": "Applied 'increase_pool_size' to checkout-service. Status now 'healthy'.",
+        "timestamp": "2026-12-11T19:41:48.439Z"
+      },
+      "causeMatch": true,
+      "action": "increase_pool_size",
+      "actionValid": true,
+      "actionMatch": true
+    },
+    {
+      "id": "F2",
+      "desk": "benchmark-5a01337c-23fc-450e-b74d-f61ec8355977",
+      "approved": true,
+      "reviewMs": 375.5861,
+      "decisionMs": 220.41319999999996,
+      "review": {
+        "instanceId": "538af133-589b-486a-9f8f-c535eeaefe87",
+        "service": "payment-service",
+        "description": "Card validation started failing after the latest payment deployment.",
+        "status": "review",
+        "startedAt": "2026-12-11T19:41:48.626Z",
+        "evidence": [
+          "3 error logs. Latest: NullPointerException in PaymentValidator.validateCard (line 88)",
+          "Error rate reached 61% (previously 1%).",
+          "Latest deployment: v1.8.2 (degraded).",
+          "Service status: degraded with 44 active connections."
+        ],
+        "diagnosis": "The v1.8.2 rollout introduced a card validation regression. PaymentValidator now throws repeated null pointer errors.",
+        "remediation": "rollback — Roll back v1.8.2 to the previous healthy release in the simulation."
+      },
+      "wrongDecision": {
+        "error": "This investigation is no longer awaiting review."
+      },
+      "record": {
+        "id": "538af133-589b-486a-9f8f-c535eeaefe87",
+        "service": "payment-service",
+        "description": "Card validation started failing after the latest payment deployment.",
+        "diagnosis": "The v1.8.2 rollout introduced a card validation regression. PaymentValidator now throws repeated null pointer errors.",
+        "evidence": [
+          "3 error logs. Latest: NullPointerException in PaymentValidator.validateCard (line 88)",
+          "Error rate reached 61% (previously 1%).",
+          "Latest deployment: v1.8.2 (degraded).",
+          "Service status: degraded with 44 active connections."
+        ],
+        "remediation": "rollback — Roll back v1.8.2 to the previous healthy release in the simulation.",
+        "decision": "approved",
+        "remediationResult": "Applied 'rollback' to payment-service. Status now 'healthy'.",
+        "timestamp": "2026-12-11T19:41:49.216Z"
+      },
+      "causeMatch": true,
+      "action": "rollback",
+      "actionValid": true,
+      "actionMatch": true
+    },
+    {
+      "id": "F3",
+      "desk": "benchmark-0c61fe0d-0b7c-4e5d-8ad5-991fad2edd68",
+      "approved": true,
+      "reviewMs": 405.90990000000056,
+      "decisionMs": 205.6268999999993,
+      "review": {
+        "instanceId": "51c01cfb-5f8d-4f74-9371-e68ecf9043c5",
+        "service": "order-service",
+        "description": "Order creation stalls while checking inventory availability.",
+        "status": "review",
+        "startedAt": "2026-12-11T19:41:49.414Z",
+        "evidence": [
+          "2 error logs. Latest: Timeout calling inventory-service.checkStock() after 8000ms",
+          "Error rate reached 44%.",
+          "Latest deployment: v3.1.0 (healthy).",
+          "Service status: degraded with 62 active connections."
+        ],
+        "diagnosis": "Slow responses from inventory-service are causing stock checks to time out and backing up order creation.",
+        "remediation": "scale_up — Scale simulated order workers to ease queueing while the inventory dependency recovers."
+      },
+      "wrongDecision": {
+        "error": "This investigation is no longer awaiting review."
+      },
+      "record": {
+        "id": "51c01cfb-5f8d-4f74-9371-e68ecf9043c5",
+        "service": "order-service",
+        "description": "Order creation stalls while checking inventory availability.",
+        "diagnosis": "Slow responses from inventory-service are causing stock checks to time out and backing up order creation.",
+        "evidence": [
+          "2 error logs. Latest: Timeout calling inventory-service.checkStock() after 8000ms",
+          "Error rate reached 44%.",
+          "Latest deployment: v3.1.0 (healthy).",
+          "Service status: degraded with 62 active connections."
+        ],
+        "remediation": "scale_up — Scale simulated order workers to ease queueing while the inventory dependency recovers.",
+        "decision": "approved",
+        "remediationResult": "Applied 'scale_up' to order-service. Status now 'healthy'.",
+        "timestamp": "2026-12-11T19:41:50.039Z"
+      },
+      "causeMatch": true,
+      "action": "scale_up",
+      "actionValid": true,
+      "actionMatch": true
+    }
+  ]
+}

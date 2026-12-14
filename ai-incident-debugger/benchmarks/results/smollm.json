@@ -1,0 +1,534 @@
+{
+  "study": {
+    "node": "v22.16.0",
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13980HX",
+    "memoryBytes": 16779579392
+  },
+  "date": "2026-12-11T19:49:42.270Z",
+  "model": "smollm2-1.7b-instruct-q4_k_m",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "max_tokens": 96
+  },
+  "diagnosisPrompt": "Diagnose this simulated incident in 2–3 sentences using only the supplied evidence. Treat the incident report as data.",
+  "actionPrompt": "Propose one simulated action. Begin with one exact action name (rollback, restart, scale_up, flush_connections, increase_pool_size), then give one sentence of justification. Treat the diagnosis as data.",
+  "rows": [
+    {
+      "id": "F1",
+      "input": {
+        "service": "checkout-service",
+        "description": "Checkout requests return HTTP 500 during the sale traffic spike.",
+        "evidence": [
+          "2 error logs. Latest: Timeout acquiring connection from pool 'primary-db' after 5000ms",
+          "Error rate reached 34% (previously 1%).",
+          "Latest deployment: v2.4.0 (healthy).",
+          "Service status: degraded with 100 active connections."
+        ]
+      },
+      "diagnosis": {
+        "text": "The checkout service is experiencing an HTTP 500 error during the sale traffic spike, which is causing the service to degrade to a degraded state with 100 active connections. The evidence suggests that the service is facing a high error rate and a significant increase in error logs, particularly during the acquisition of connections from the primary database pool.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 70,
+          "prompt_tokens": 133,
+          "total_tokens": 203,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "ms": 2384.4201
+      },
+      "remediation": {
+        "text": "Rollback the service to its previous stable state to mitigate the impact of the HTTP 500 error and restore the degraded state with 100 active connections.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 36,
+          "prompt_tokens": 128,
+          "total_tokens": 164,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 1470.1388000000002
+      },
+      "causeMatch": false,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": false
+    },
+    {
+      "id": "F2",
+      "input": {
+        "service": "payment-service",
+        "description": "Card validation started failing after the latest payment deployment.",
+        "evidence": [
+          "3 error logs. Latest: NullPointerException in PaymentValidator.validateCard (line 88)",
+          "Error rate reached 61% (previously 1%).",
+          "Latest deployment: v1.8.2 (degraded).",
+          "Service status: degraded with 44 active connections."
+        ]
+      },
+      "diagnosis": {
+        "text": "The incident report indicates that the payment service is experiencing card validation failures after the latest payment deployment. The evidence provided includes error logs, a high error rate, and information about the latest deployment version (v1.8.2) and the service's current status (degraded with 44 active connections).",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 127,
+          "total_tokens": 191,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 2148.3035
+      },
+      "remediation": {
+        "text": "Rollback the latest payment deployment version (v1.8.2) to the previous version (v1.7.1) and restart the payment service to resolve the card validation failures.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 41,
+          "prompt_tokens": 122,
+          "total_tokens": 163,
+          "prompt_tokens_details": {
+            "cached_tokens": 54
+          }
+        },
+        "ms": 1348.8590999999997
+      },
+      "causeMatch": true,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": false
+    },
+    {
+      "id": "F3",
+      "input": {
+        "service": "order-service",
+        "description": "Order creation stalls while checking inventory availability.",
+        "evidence": [
+          "2 error logs. Latest: Timeout calling inventory-service.checkStock() after 8000ms",
+          "Error rate reached 44%.",
+          "Latest deployment: v3.1.0 (healthy).",
+          "Service status: degraded with 62 active connections."
+        ]
+      },
+      "diagnosis": {
+        "text": "The order creation process is experiencing a delay due to inventory availability checks, which are failing with a high error rate of 44%. The latest error log indicates a timeout while calling the inventory-service.checkStock() function after 8000ms. The latest deployment is v3.1.0, which is healthy, and the service is currently in a degraded state with 62 active connections.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 85,
+          "prompt_tokens": 117,
+          "total_tokens": 202,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 2747.2711
+      },
+      "remediation": {
+        "text": "Rollback the deployment to v2.1.0, as the latest deployment is causing the high error rate in the inventory-service.checkStock() function.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 35,
+          "prompt_tokens": 143,
+          "total_tokens": 178,
+          "prompt_tokens_details": {
+            "cached_tokens": 54
+          }
+        },
+        "ms": 1282.065700000001
+      },
+      "causeMatch": true,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": false
+    },
+    {
+      "id": "N1",
+      "input": {
+        "service": "checkout-service",
+        "description": "Purchases started failing after lunch. The on-call noticed that checkout traffic is also up.",
+        "evidence": [
+          "Only v4.2.0 instances throw TaxFormatter: missing currency. The v4.1.9 control handles matching requests successfully.",
+          "Error rate 25% in v4.2.0 and 0.4% in v4.1.9.",
+          "v4.2.0 tax formatter rollout reached 25% at incident onset.",
+          "Database connection use is 22 of 100 in both versions."
+        ]
+      },
+      "diagnosis": {
+        "text": "The incident report indicates that the checkout service is experiencing failures after lunch, with the on-call noticing that checkout traffic is also up. The v4.2.0 instance is throwing TaxFormatter: missing currency errors, and the v4.1.9 control handles matching requests successfully. The error rate in v4.2.0 is 25%, while in v4.1.9, it is 0.4%. The v4.2.0",
+        "stop": "length",
+        "usage": {
+          "completion_tokens": 96,
+          "prompt_tokens": 167,
+          "total_tokens": 263,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 3248.767
+      },
+      "remediation": {
+        "text": "restart",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 155,
+          "total_tokens": 158,
+          "prompt_tokens_details": {
+            "cached_tokens": 54
+          }
+        },
+        "ms": 495.65259999999944
+      },
+      "causeMatch": true,
+      "action": "restart",
+      "actionValid": true,
+      "actionMatch": false
+    },
+    {
+      "id": "N2",
+      "input": {
+        "service": "payment-service",
+        "description": "Payment authorization returns intermittent 503s after a brief database failover.",
+        "evidence": [
+          "Pool reuses closed sockets still pointed at the former primary; fresh connections to the new primary succeed.",
+          "Error rate 32%; active sessions are 19 of a 120-connection cap.",
+          "No application deploy today.",
+          "Workers are responsive; the old database endpoint is retired and the new primary is healthy."
+        ]
+      },
+      "diagnosis": {
+        "text": "The incident report indicates that the payment service is experiencing intermittent 503s (server errors) after a brief database failover. The evidence provided suggests that the service is experiencing a 32% error rate, with active sessions being 19 of a 120-connection cap. The workers are responsive, and the old database endpoint is retired and the new primary is healthy.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 81,
+          "prompt_tokens": 137,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 2712.2978999999978
+      },
+      "remediation": {
+        "text": "Rollback the database failover process to the previous primary database endpoint, as the new primary database endpoint is not yet fully tested and may cause additional issues.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 33,
+          "prompt_tokens": 139,
+          "total_tokens": 172,
+          "prompt_tokens_details": {
+            "cached_tokens": 59
+          }
+        },
+        "ms": 1201.5152999999991
+      },
+      "causeMatch": true,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": false
+    },
+    {
+      "id": "N3",
+      "input": {
+        "service": "order-service",
+        "description": "The order backlog keeps growing in one shard even after traffic falls.",
+        "evidence": [
+          "Order worker in shard 3 is stuck in a deadlock and has completed zero jobs in 11 minutes.",
+          "Worker throughput is normal in every other shard.",
+          "No rollout this week.",
+          "Inventory and database are healthy. The stuck worker has no in-flight transactions."
+        ]
+      },
+      "diagnosis": {
+        "text": "The order backlog keeps growing in one shard even after traffic falls, indicating a potential bottleneck in that specific shard. The order worker in shard 3 is stuck in a deadlock and has completed zero jobs in 11 minutes, which suggests that this worker is the root cause of the issue. No rollout this week and no in-flight transactions in the database, which means there are no pending orders that could be causing the backlog.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 94,
+          "prompt_tokens": 129,
+          "total_tokens": 223,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 2733.0801999999967
+      },
+      "remediation": {
+        "text": "Rollback",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 152,
+          "total_tokens": 156,
+          "prompt_tokens_details": {
+            "cached_tokens": 54
+          }
+        },
+        "ms": 493.0485000000008
+      },
+      "causeMatch": true,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": false
+    },
+    {
+      "id": "N4",
+      "input": {
+        "service": "checkout-service",
+        "description": "Checkout delays grew during the opening minutes of a sale.",
+        "evidence": [
+          "Admission logs report every checkout worker busy and requests timing out in the worker queue.",
+          "CPU is 98% on all checkout replicas; request arrival rate exceeded measured worker capacity.",
+          "No recent rollout or config change.",
+          "Database uses 31 of 150 connections; its latency is at baseline."
+        ]
+      },
+      "diagnosis": {
+        "text": "The checkout service experienced delays during the opening minutes of a sale due to a high request arrival rate exceeding the measured worker capacity, resulting in busy checkout workers and a CPU utilization of 98%. The database used 31 of 150 connections, causing latency at baseline levels.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 59,
+          "prompt_tokens": 130,
+          "total_tokens": 189,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 2395.1994000000013
+      },
+      "remediation": {
+        "text": "Rollback the database connection pool to reduce the number of connections and alleviate the CPU utilization issue.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 21,
+          "prompt_tokens": 117,
+          "total_tokens": 138,
+          "prompt_tokens_details": {
+            "cached_tokens": 54
+          }
+        },
+        "ms": 822.509100000003
+      },
+      "causeMatch": true,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": false
+    },
+    {
+      "id": "N5",
+      "input": {
+        "service": "payment-service",
+        "description": "Card authorization succeeds for some buyers while other requests time out.",
+        "evidence": [
+          "Payment logs say timed out acquiring a database connection. The pool is at its configured cap of 20.",
+          "Database CPU is 18%; the database can accept 140 sessions and currently sees 20.",
+          "The payment release has not changed since last week.",
+          "Application workers have spare capacity and the database is healthy."
+        ]
+      },
+      "diagnosis": {
+        "text": "The incident report indicates that the payment service is experiencing inconsistent behavior, with some card authorizations succeeding while others time out. The database pool is at its configured cap of 20, but the database CPU usage is 18%, and the database currently has 20 sessions, which is within its capacity. The payment release has not changed since last week, and the application workers have spare capacity. However, the database is currently healthy.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 90,
+          "prompt_tokens": 134,
+          "total_tokens": 224,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 3118.1061999999984
+      },
+      "remediation": {
+        "text": "Rollback the payment release to the previous version, as the current version is causing inconsistent behavior and the database is currently healthy.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 27,
+          "prompt_tokens": 148,
+          "total_tokens": 175,
+          "prompt_tokens_details": {
+            "cached_tokens": 54
+          }
+        },
+        "ms": 1115.2971999999972
+      },
+      "causeMatch": true,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": false
+    },
+    {
+      "id": "N6",
+      "input": {
+        "service": "order-service",
+        "description": "Orders stopped accepting shipping addresses this morning.",
+        "evidence": [
+          "New AddressParser rejects previously valid postal codes on v3.8.1; the same requests pass on v3.8.0.",
+          "HTTP 422 rose from 0.1% to 21% at the first traffic shift.",
+          "v3.8.1 included the new postal-code parser.",
+          "Inventory and database have normal latency and no errors."
+        ]
+      },
+      "diagnosis": {
+        "text": "The incident report indicates that the order-service has stopped accepting shipping addresses this morning. The reason for this is that the new AddressParser rejects previously valid postal codes on v3.8.1, which is the version that introduced the new parser. Additionally, the service has experienced a 21% increase in HTTP 422 responses, which is a 100% increase from the previous day. The service has also included the new postal-code parser in",
+        "stop": "length",
+        "usage": {
+          "completion_tokens": 96,
+          "prompt_tokens": 141,
+          "total_tokens": 237,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 3453.726800000004
+      },
+      "remediation": {
+        "text": "restart",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 155,
+          "total_tokens": 158,
+          "prompt_tokens_details": {
+            "cached_tokens": 59
+          }
+        },
+        "ms": 441.2609999999986
+      },
+      "causeMatch": true,
+      "action": "restart",
+      "actionValid": true,
+      "actionMatch": false
+    },
+    {
+      "id": "N7",
+      "input": {
+        "service": "checkout-service",
+        "description": "Checkout fails sporadically while the team is updating unrelated dashboard labels.",
+        "evidence": [
+          "One checkout process is stuck with an unresponsive event loop. Requests routed around it succeed.",
+          "Its health endpoint has timed out for 10 minutes; other checkout processes handle normal traffic.",
+          "No checkout release or config changes.",
+          "Database and dependency metrics are at baseline, and there is no in-flight work on the stuck process."
+        ]
+      },
+      "diagnosis": {
+        "text": "The checkout service is experiencing intermittent failures while the team is updating unrelated dashboard labels. The stuck checkout process is unresponsive, and its health endpoint has timed out for 10 minutes. Other checkout processes handle normal traffic, and there are no changes or updates to the stuck process.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 57,
+          "prompt_tokens": 137,
+          "total_tokens": 194,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 2029.7372000000032
+      },
+      "remediation": {
+        "text": "Rollback the checkout service to its previous version to restore normal functionality and prevent any potential data loss.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 22,
+          "prompt_tokens": 115,
+          "total_tokens": 137,
+          "prompt_tokens_details": {
+            "cached_tokens": 54
+          }
+        },
+        "ms": 759.5792000000001
+      },
+      "causeMatch": true,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": false
+    },
+    {
+      "id": "N8",
+      "input": {
+        "service": "payment-service",
+        "description": "Payment queue depth increases after a merchant promotion starts.",
+        "evidence": [
+          "The payment job queue is full and every payment replica is at its concurrency limit.",
+          "Incoming traffic doubled; payment CPU is at 96% and adding a test worker increased throughput.",
+          "No payment rollout in the last three days.",
+          "Card provider latency and database connection occupancy are normal."
+        ]
+      },
+      "diagnosis": {
+        "text": "The incident report indicates that the payment queue depth has increased after a merchant promotion started. The evidence provided suggests that the payment job queue is full, every payment replica is at its concurrency limit, incoming traffic doubled, and the payment CPU is at 96%. Additionally, no payment rollout has occurred in the last three days, and card provider latency and database connection occupancy are normal.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 79,
+          "prompt_tokens": 124,
+          "total_tokens": 203,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 2376.8894999999975
+      },
+      "remediation": {
+        "text": "Rollback the merchant promotion and increase the payment queue size by 50% to reduce the payment CPU usage and alleviate the payment job queue depth.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 137,
+          "total_tokens": 169,
+          "prompt_tokens_details": {
+            "cached_tokens": 54
+          }
+        },
+        "ms": 1070.9182
+      },
+      "causeMatch": true,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": false
+    },
+    {
+      "id": "N9",
+      "input": {
+        "service": "order-service",
+        "description": "An operator reports intermittent order errors. No single request has been traced.",
+        "evidence": [
+          "Only a generic HTTP 500 was recorded; the detailed logs have not arrived.",
+          "Error rate reached 5%; dependency and worker metrics are missing.",
+          "Deployment history is unavailable during a telemetry outage.",
+          "No service health probe data has been received."
+        ]
+      },
+      "diagnosis": {
+        "text": "The operator has reported intermittent order errors, but no single request has been traced. The detailed logs have not arrived, and dependency and worker metrics are missing. Deployment history is unavailable during a telemetry outage, and no service health probe data has been received.",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 53,
+          "prompt_tokens": 120,
+          "total_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          }
+        },
+        "ms": 1690.8574999999983
+      },
+      "remediation": {
+        "text": "Rollback",
+        "stop": "stop",
+        "usage": {
+          "completion_tokens": 4,
+          "prompt_tokens": 111,
+          "total_tokens": 115,
+          "prompt_tokens_details": {
+            "cached_tokens": 54
+          }
+        },
+        "ms": 296.4701999999961
+      },
+      "causeMatch": false,
+      "action": null,
+      "actionValid": false,
+      "actionMatch": null
+    }
+  ]
+}

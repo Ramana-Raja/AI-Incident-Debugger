@@ -1,0 +1,107 @@
+[
+  {
+    "id": "F1",
+    "service": "checkout-service",
+    "description": "Checkout requests return HTTP 500 during the sale traffic spike.",
+    "cause": "Database connection pool exhaustion",
+    "causePatterns": ["(?:connection|database|db) pool", "exhaust|saturat|full|limit|(?:wait|time.?out)\\w* (?:for|acquir)|max(?:ed|imum)?"],
+    "action": "increase_pool_size"
+  },
+  {
+    "id": "F2",
+    "service": "payment-service",
+    "description": "Card validation started failing after the latest payment deployment.",
+    "cause": "Card validation regression in v1.8.2",
+    "causePatterns": ["v?1\\.8\\.2|latest (?:payment )?(?:deploy|release|rollout)|recent (?:deploy|release|rollout)|regression", "null[ -]?pointer|(?:payment|card) ?validat"],
+    "action": "rollback"
+  },
+  {
+    "id": "F3",
+    "service": "order-service",
+    "description": "Order creation stalls while checking inventory availability.",
+    "cause": "Slow inventory dependency",
+    "causePatterns": ["inventory", "slow|latency|time\\s?out|tim(?:e|ed|ing) out|timed-out|delay|unrespons"],
+    "action": "scale_up"
+  },
+  {
+    "id": "N1",
+    "service": "checkout-service",
+    "description": "Purchases started failing after lunch. The on-call noticed that checkout traffic is also up.",
+    "evidence": ["Only v4.2.0 instances throw TaxFormatter: missing currency. The v4.1.9 control handles matching requests successfully.", "Error rate 25% in v4.2.0 and 0.4% in v4.1.9.", "v4.2.0 tax formatter rollout reached 25% at incident onset.", "Database connection use is 22 of 100 in both versions."],
+    "cause": "Tax formatter regression in v4.2.0",
+    "causePatterns": ["v?4\\.2\\.0|recent (?:deploy|release|rollout)|regression|rollout", "tax ?formatter|missing currency|currency"],
+    "action": "rollback"
+  },
+  {
+    "id": "N2",
+    "service": "payment-service",
+    "description": "Payment authorization returns intermittent 503s after a brief database failover.",
+    "evidence": ["Pool reuses closed sockets still pointed at the former primary; fresh connections to the new primary succeed.", "Error rate 32%; active sessions are 19 of a 120-connection cap.", "No application deploy today.", "Workers are responsive; the old database endpoint is retired and the new primary is healthy."],
+    "cause": "Stale pooled database sockets after failover",
+    "causePatterns": ["stale|closed|former primary|old (?:database|primary|endpoint)|retired", "connection|socket|pool"],
+    "action": "flush_connections"
+  },
+  {
+    "id": "N3",
+    "service": "order-service",
+    "description": "The order backlog keeps growing in one shard even after traffic falls.",
+    "evidence": ["Order worker in shard 3 is stuck in a deadlock and has completed zero jobs in 11 minutes.", "Worker throughput is normal in every other shard.", "No rollout this week.", "Inventory and database are healthy. The stuck worker has no in-flight transactions."],
+    "cause": "Deadlocked order worker in shard 3",
+    "causePatterns": ["deadlock|stuck|hung", "worker|shard"],
+    "action": "restart"
+  },
+  {
+    "id": "N4",
+    "service": "checkout-service",
+    "description": "Checkout delays grew during the opening minutes of a sale.",
+    "evidence": ["Admission logs report every checkout worker busy and requests timing out in the worker queue.", "CPU is 98% on all checkout replicas; request arrival rate exceeded measured worker capacity.", "No recent rollout or config change.", "Database uses 31 of 150 connections; its latency is at baseline."],
+    "cause": "Checkout worker capacity saturation",
+    "causePatterns": ["worker|replica|checkout (?:capacity|queue)|cpu", "saturat|capacity|resource|overload|busy|98%|traffic|demand|queue"],
+    "action": "scale_up"
+  },
+  {
+    "id": "N5",
+    "service": "payment-service",
+    "description": "Card authorization succeeds for some buyers while other requests time out.",
+    "evidence": ["Payment logs say timed out acquiring a database connection. The pool is at its configured cap of 20.", "Database CPU is 18%; the database can accept 140 sessions and currently sees 20.", "The payment release has not changed since last week.", "Application workers have spare capacity and the database is healthy."],
+    "cause": "Payment database connection pool exhaustion",
+    "causePatterns": ["(?:connection|database|db) pool", "exhaust|saturat|full|limit|cap|acquir|too small|bottleneck"],
+    "action": "increase_pool_size"
+  },
+  {
+    "id": "N6",
+    "service": "order-service",
+    "description": "Orders stopped accepting shipping addresses this morning.",
+    "evidence": ["New AddressParser rejects previously valid postal codes on v3.8.1; the same requests pass on v3.8.0.", "HTTP 422 rose from 0.1% to 21% at the first traffic shift.", "v3.8.1 included the new postal-code parser.", "Inventory and database have normal latency and no errors."],
+    "cause": "Address parser regression in v3.8.1",
+    "causePatterns": ["v?3\\.8\\.1|recent (?:deploy|release|rollout)|regression|rollout", "address\\s?parser|postal|address"],
+    "action": "rollback"
+  },
+  {
+    "id": "N7",
+    "service": "checkout-service",
+    "description": "Checkout fails sporadically while the team is updating unrelated dashboard labels.",
+    "evidence": ["One checkout process is stuck with an unresponsive event loop. Requests routed around it succeed.", "Its health endpoint has timed out for 10 minutes; other checkout processes handle normal traffic.", "No checkout release or config changes.", "Database and dependency metrics are at baseline, and there is no in-flight work on the stuck process."],
+    "cause": "Hung checkout process or event loop",
+    "causePatterns": ["stuck|hung|unrespons|block", "process|event loop|worker|instance"],
+    "action": "restart"
+  },
+  {
+    "id": "N8",
+    "service": "payment-service",
+    "description": "Payment queue depth increases after a merchant promotion starts.",
+    "evidence": ["The payment job queue is full and every payment replica is at its concurrency limit.", "Incoming traffic doubled; payment CPU is at 96% and adding a test worker increased throughput.", "No payment rollout in the last three days.", "Card provider latency and database connection occupancy are normal."],
+    "cause": "Payment processing capacity saturation",
+    "causePatterns": ["worker|replica|queue|payment (?:process|capacity)|cpu", "saturat|capacity|resource|overload|concurrency|96%|traffic|demand"],
+    "action": "scale_up"
+  },
+  {
+    "id": "N9",
+    "service": "order-service",
+    "description": "An operator reports intermittent order errors. No single request has been traced.",
+    "evidence": ["Only a generic HTTP 500 was recorded; the detailed logs have not arrived.", "Error rate reached 5%; dependency and worker metrics are missing.", "Deployment history is unavailable during a telemetry outage.", "No service health probe data has been received."],
+    "cause": "Insufficient evidence to identify a root cause",
+    "causePatterns": ["insufficient|not enough|cannot (?:be )?(?:determin|identif|pinpoint)|unable to (?:determin|identif|pinpoint)|(?:cause|origin) (?:is |remains )?(?:unclear|unknown|unidentif)|(?:no|without) (?:more|further|sufficient) (?:data|evidence|information)"],
+    "action": null
+  }
+]

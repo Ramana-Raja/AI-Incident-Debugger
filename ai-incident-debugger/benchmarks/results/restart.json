@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-11T19:49:15.588Z",
+  "records": [
+    {
+      "id": "F1",
+      "desk": "benchmark-ab0f185c-0fd2-4e61-9794-522c4216417a",
+      "decision": "rejected",
+      "matched": true
+    },
+    {
+      "id": "F2",
+      "desk": "benchmark-f70ae683-9640-4ad9-9179-e9c9331d4754",
+      "decision": "rejected",
+      "matched": true
+    },
+    {
+      "id": "F3",
+      "desk": "benchmark-77cd2152-84c1-47aa-9ed5-d4bff056ece7",
+      "decision": "rejected",
+      "matched": true
+    },
+    {
+      "id": "F1",
+      "desk": "benchmark-8c737e99-f5f8-4d11-88ec-ca6ce01ff98b",
+      "decision": "approved",
+      "matched": true
+    },
+    {
+      "id": "F2",
+      "desk": "benchmark-5a01337c-23fc-450e-b74d-f61ec8355977",
+      "decision": "approved",
+      "matched": true
+    },
+    {
+      "id": "F3",
+      "desk": "benchmark-0c61fe0d-0b7c-4e5d-8ad5-991fad2edd68",
+      "decision": "approved",
+      "matched": true
+    }
+  ]
+}
